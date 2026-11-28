@@ -1,0 +1,41 @@
+name: Interdisciplinary AI engineering finance verification
+on:
+  push:
+    branches: [engineering-studies-review]
+    paths: ['interdisciplinary-lab/**', '.github/workflows/interdisciplinary-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r interdisciplinary-lab/requirements.txt
+      - name: Seismic risk and retrofit investment
+        working-directory: interdisciplinary-lab
+        run: python seismic_portfolio.py
+      - name: Bridge reinforcement learning and capital allocation
+        working-directory: interdisciplinary-lab
+        run: python bridge_capital_rl.py
+      - name: Independent regression tests
+        working-directory: interdisciplinary-lab
+        run: python -m unittest discover -s tests -v
+      - name: Build HTML result report
+        working-directory: interdisciplinary-lab
+        run: python render_report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interdisciplinary-results
+          path: |
+            interdisciplinary-lab/seismic_results/
+            interdisciplinary-lab/bridge_results/
+            interdisciplinary-lab/results.html
