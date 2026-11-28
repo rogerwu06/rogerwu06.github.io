@@ -2,23 +2,39 @@ name: Engineering study verification
 on:
   push:
     branches: [engineering-studies-review]
+    paths: ['engineering-lab/**', '.github/workflows/engineering-studies-review.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  smoke:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install -r engineering-lab/requirements.txt
-      - run: |
+      - name: Execute all seven numerical studies
+        working-directory: engineering-lab
+        run: |
           set -e
-          cd engineering-lab
           python -m compileall -q .
-          for script in *.py; do
+          for script in frame_exchange.py project_controls.py foundation_dynamics.py pump_selection.py piping_screen.py flash_heat_recovery.py production_economics.py; do
+            echo "=== $script ==="
             python "$script"
           done
+      - name: Independent regression checks
+        working-directory: engineering-lab
+        run: python -m unittest discover -s tests -v
+      - name: Build graphical engineering report
+        working-directory: engineering-lab
+        run: python tools/render_results.py
+      - name: Archive reproducible outputs and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: engineering-results
+          path: |
+            engineering-lab/*_results/
+            engineering-lab/engineering_results.html
