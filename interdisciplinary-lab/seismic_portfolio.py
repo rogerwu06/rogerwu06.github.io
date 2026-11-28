@@ -76,7 +76,8 @@ def nonlinear_drift(X,dt=.025):
     n=len(X);u=np.zeros(n);v=u.copy();acc=u.copy();p=u.copy();peak=u.copy()
     max_res=0.; max_iter=0; diss=u.copy()
     # Envelope is exactly zero outside the event duration.
-    steps=int(np.ceil(duration.max()/dt))
+    observation_end=np.ceil((duration+3*T)/dt).astype(int)
+    steps=int(observation_end.max())
     for j in range(1,steps+1):
         t=j*dt
         env=np.where(t<duration,np.sin(np.pi*np.minimum(t/duration,1))**2,0)
@@ -94,9 +95,9 @@ def nonlinear_drift(X,dt=.025):
             x-=res/(4/dt**2+2*c/dt+tangent)
         else:raise RuntimeError(f"Newton did not converge at step {j}")
         max_res=max(max_res,float(np.max(abs(res))));max_iter=max(max_iter,it+1)
-        diss+=fy*abs(pp-p)
+        diss+=np.where(j<=observation_end,fy*abs(pp-p),0.)
         u,v,acc,p=x,vel,a,pp
-        peak=np.maximum(peak,abs(u)/H)
+        peak=np.where(j<=observation_end,np.maximum(peak,abs(u)/H),peak)
     return peak,{"max_residual_m_s2":max_res,"max_newton_iterations":max_iter,
                  "mean_plastic_dissipation_per_mass":float(diss.mean())}
 

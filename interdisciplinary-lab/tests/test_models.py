@@ -19,11 +19,6 @@ class SeismicTests(unittest.TestCase):
         X=s.feature_matrix(assets,m)
         vec,_=s.nonlinear_drift(X)
         scalar=np.array([s.nonlinear_drift(X[i:i+1])[0][0] for i in range(len(X))])
-        # Different durations permit an additional free-vibration tail in the
-        # batch solution, so align integration duration for this comparison.
-        X[:,8]=7
-        vec,_=s.nonlinear_drift(X)
-        scalar=np.array([s.nonlinear_drift(X[i:i+1])[0][0] for i in range(len(X))])
         np.testing.assert_allclose(vec,scalar,rtol=1e-9,atol=1e-11)
 
     def test_loss_monotonicity_and_bounds(self):
